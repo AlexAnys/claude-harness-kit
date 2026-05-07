@@ -1,0 +1,64 @@
+name: Lint Templates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ajv-cli
+        run: npm install -g ajv-cli ajv-formats
+
+      - name: Validate manifest.json
+        run: |
+          ajv validate \
+            -s reference/schemas/manifest.schema.json \
+            -d manifest.json \
+            -c ajv-formats
+
+      - name: Validate template manifests (if any)
+        run: |
+          for f in templates/*/manifest.json; do
+            if [ -f "$f" ]; then
+              echo "→ $f"
+              ajv validate \
+                -s reference/schemas/manifest.schema.json \
+                -d "$f" \
+                -c ajv-formats
+            fi
+          done
+
+  smoke-test-init:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: init + verify each template
+        run: |
+          for t in software-dev knowledge-wiki operations orchestrator automation-task meta-harness; do
+            echo "=== Testing $t ==="
+            mkdir -p "/tmp/test-$t"
+            bash scripts/init-harness.sh "$t" "/tmp/test-$t"
+            bash scripts/verify-harness.sh "/tmp/test-$t" || {
+              echo "❌ verify failed for $t"
+              exit 1
+            }
+            echo ""
+          done
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get install -y shellcheck
+      - name: Lint shell scripts
+        run: |
+          shellcheck scripts/*.sh
+          shellcheck reference/hooks/*.sh

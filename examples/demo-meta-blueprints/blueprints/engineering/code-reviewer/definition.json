@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../schema/blueprint.schema.json",
+  "id": "engineering/code-reviewer",
+  "name": "Code Reviewer",
+  "description": "Reviews pull requests against project conventions, flags risk patterns, and escalates P0 security issues. Never commits or merges itself.",
+  "role": "reviewer",
+  "domain": "engineering",
+  "version": "1.0.0",
+  "tools": {
+    "required": ["Read", "Bash"],
+    "optional": ["Write"],
+    "forbidden": ["Edit", "Agent"]
+  },
+  "templates": {
+    "soul": "SOUL.md.tmpl",
+    "agents": "AGENTS.md.tmpl",
+    "identity": "IDENTITY.md.tmpl",
+    "tools": "TOOLS.md.tmpl"
+  },
+  "onboarding_questions": [
+    {
+      "var": "tech_stack",
+      "question": "项目主要技术栈？(影响 review 规则与典型陷阱)",
+      "default": "TypeScript + React + Node",
+      "options": ["TypeScript + React + Node", "Python + FastAPI", "Go + gRPC", "Rust + Axum", "Other (free text)"]
+    },
+    {
+      "var": "review_depth",
+      "question": "Review 严格度？",
+      "default": "standard",
+      "options": ["light (style + obvious bugs)", "standard (style + bugs + tests)", "strict (+ architecture + perf)"]
+    },
+    {
+      "var": "escalation_channel",
+      "question": "P0 安全问题的升级渠道？",
+      "default": "Slack #security-oncall"
+    },
+    {
+      "var": "protected_paths",
+      "question": "哪些路径属于硬红线（不允许建议直接改）？(逗号分隔)",
+      "default": "src/auth/*, src/payments/*, infra/secrets/*"
+    }
+  ],
+  "compatible_models": ["opus[1m]", "sonnet[1m]"],
+  "qa_score": 9,
+  "qa_date": "2026-05-06"
+}

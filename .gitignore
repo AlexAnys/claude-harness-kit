@@ -1,0 +1,31 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs / scratch
+*.log
+scratch/
+tmp/
+.tmp/
+
+# Local env / secrets
+.env
+.env.local
+.envrc.local
+*.secret
+
+# Claude Code 本地状态（每个用户自有）
+.claude/.cache/
+.claude/local/
+.claude/sessions/
+
+# Harness 运行时产物（用户自有；模板里的示例文件除外）
+**/runs/*.local.md
+**/.harness/local/

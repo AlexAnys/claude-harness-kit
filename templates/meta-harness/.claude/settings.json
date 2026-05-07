@@ -1,0 +1,39 @@
+{
+  "agent": "planner",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/session-start.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/stop-qa-gate.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Read(*)",
+      "Write(.harness/**)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)"
+    ]
+  },
+  "$comment": "由 claude-harness-kit init 生成。`agent` 字段是 Coordinator 入口。Hooks 调用 .claude/hooks/ 下的脚本。permissions 是常用只读命令的预授权（避免反复确认），其他命令仍需用户授权。"
+}

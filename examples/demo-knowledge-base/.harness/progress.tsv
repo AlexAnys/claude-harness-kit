@@ -1,0 +1,14 @@
+timestamp	unit	event	round	status	actor	duration_s	note
+2026-04-21T14:32:11+08:00	bootstrap	verdict	1	PASS	user	0	wiki harness self-test passed
+2026-04-22T09:15:33+08:00	ingest-foo-paper	compile	1	PASS	compiler	412	source page created; 1 concept created; 2 entities placeholder
+2026-04-22T09:22:48+08:00	ingest-foo-paper	qa	1	PASS	qa	95	score 9/10; -1 for entity stub
+2026-04-29T11:48:02+08:00	ingest-bar-blog	compile	1	PASS	compiler	368	source page created; concept updated; 2 entities placeholder
+2026-04-29T11:54:31+08:00	ingest-bar-blog	qa	1	PASS	qa	88	score 8/10; -2 entity stubs cumulative
+2026-05-02T16:20:14+08:00	query-foo-edge-case	verdict	1	PASS	coordinator	22	direct answer; sub-threshold for synthesis
+2026-05-04T10:05:09+08:00	ingest-baz-talk	compile	1	PASS	compiler	441	source page created; concept updated; 1 new entity placeholder
+2026-05-04T10:11:52+08:00	ingest-baz-talk	qa	1	PASS	qa	102	score 8/10; -2 entity stubs cumulative
+2026-05-04T10:40:18+08:00	synth-3framework	compile	1	PASS	compiler	298	synthesis page created from 3 sources; trigger=query
+2026-05-04T10:44:06+08:00	synth-3framework	qa	1	PASS	qa	71	score 9/10; clean
+2026-05-05T08:30:55+08:00	lint-fullvault	qa	1	GAP	qa	214	score 7/10; 2 broken links + 1 schema drift; report: lint_2026-05-05.md
+2026-05-05T09:15:22+08:00	fix-rag-frontmatter	compile	2	PASS	compiler	48	concept retrieval-augmented-generation: added updated field; commit 91a3bf2e
+2026-05-07T11:02:00+08:00	fix-entity-stubs	verdict	0	WAITING	coordinator	0	spec.md rewritten; awaiting user confirmation on execution mode

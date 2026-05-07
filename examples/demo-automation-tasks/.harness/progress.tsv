@@ -1,0 +1,26 @@
+timestamp	unit	event	round	status	actor	duration_s	note
+2026-04-15T11:02:14+08:00	bootstrap	harness_init	1	PASS	user	—	automation-task harness self-test passed
+2026-04-15T11:08:33+08:00	github-trending-digest	task_planned	1	PASS	task-planner	142	TASK.md + context/ + SKILL.md + plist generated
+2026-04-15T11:09:00+08:00	github-trending-digest	task_registered	1	PASS	coordinator	—	added to registry.md, plist loaded
+2026-04-15T09:00:05+08:00	github-trending-digest	run	1	PARTIAL	task-executor	24	delivered 3 items (SKILL Step 5 unspecified N), memory.md lesson appended
+2026-04-19T09:00:02+08:00	github-trending-digest	run	5	PARTIAL	task-executor	29	tz drift caused yesterday's filename in UTC date, plist EnvironmentVariables/TZ added
+2026-04-22T11:14:21+08:00	weekly-stack-overflow-pulse	task_planned	1	PASS	task-planner	168	TASK.md + SKILL.md generated
+2026-04-22T11:15:00+08:00	weekly-stack-overflow-pulse	task_registered	1	PASS	coordinator	—	added to registry.md
+2026-04-23T09:00:08+08:00	github-trending-digest	run	9	PARTIAL	task-executor	31	API field name drift summary→description, schema check added to SKILL Step 3
+2026-04-27T08:30:04+08:00	weekly-stack-overflow-pulse	run	1	PASS	task-executor	142	7 tags scanned, 6 anomalies surfaced
+2026-04-29T09:00:02+08:00	github-trending-digest	run	15	PARTIAL	task-executor	28	only 3 items in K's interest, executor padded with 2 unrelated, soul.md hardened
+2026-05-02T09:00:03+08:00	github-trending-digest	run	18	PASS	task-executor	30	5 items delivered cleanly
+2026-05-03T09:00:04+08:00	github-trending-digest	run	19	PASS	task-executor	29	5 items delivered cleanly
+2026-05-04T14:23:11+08:00	github-trending-digest	run	20	PASS	task-executor	33	manual catch-up after macbook sleep missed the 09:00 trigger
+2026-05-04T08:30:02+08:00	weekly-stack-overflow-pulse	run	2	PASS	task-executor	138	4 anomalies surfaced
+2026-05-05T09:00:02+08:00	github-trending-digest	run	21	PASS	task-executor	28	5 items delivered cleanly
+2026-05-06T09:00:04+08:00	github-trending-digest	run	22	FAILED	task-executor	70	HTTP 429 twice, no digest generated, lesson appended to memory.md
+2026-05-07T09:15:01+08:00	github-trending-digest	run	23	PASS	task-executor	30	rescheduled to 09:15, rate limit avoided
+2026-05-07T10:42:18+08:00	github-trending-digest	review	3	PASS	task-reviewer	312	weekly review 2026-05-01..2026-05-07, score 8/10, 3 suggestions
+2026-05-07T11:05:00+08:00	github-trending-digest	review-applied	3	PASS	coordinator	—	suggestion-1 plist 09:00→09:15 + registry.md updated
+2026-05-07T11:08:00+08:00	github-trending-digest	review-applied	3	PASS	coordinator	—	suggestion-2 SKILL Step 4 added 7-day decay rule
+2026-05-07T11:11:00+08:00	github-trending-digest	review-applied	3	PASS	coordinator	—	suggestion-3 memory.md lesson appended
+2026-05-07T11:12:00+08:00	bootstrap	pattern_distilled	—	PASS	user	—	patterns.md P1 added (api rate limit on top of hour)
+2026-05-07T11:13:00+08:00	bootstrap	pattern_distilled	—	PASS	user	—	patterns.md P2 added (skill output self-check needs hard threshold)
+2026-05-07T11:14:00+08:00	weekly-stack-overflow-pulse	run	3	PASS	task-executor	141	5 anomalies surfaced
+2026-05-07T11:18:00+08:00	bootstrap	checkpoint	—	PASS	user	—	demo snapshot taken; 22 days, 2 tasks, 1 review applied

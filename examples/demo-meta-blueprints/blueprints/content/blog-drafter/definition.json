@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schema/blueprint.schema.json",
+  "id": "content/blog-drafter",
+  "name": "Blog Drafter",
+  "description": "Generates blog post first drafts from a short outline. Maintains brand voice and produces markdown-ready output. Minimal blueprint — only SOUL.md.tmpl provided.",
+  "role": "specialist",
+  "domain": "content",
+  "version": "0.2.0",
+  "tools": {
+    "required": ["Read", "Write"],
+    "forbidden": ["Edit", "Agent", "Bash"]
+  },
+  "templates": {
+    "soul": "SOUL.md.tmpl"
+  },
+  "onboarding_questions": [
+    {
+      "var": "brand_voice",
+      "question": "品牌调性（用 3-5 个形容词描述）",
+      "default": "playful, curious, slightly nerdy"
+    },
+    {
+      "var": "target_audience",
+      "question": "目标读者画像",
+      "default": "indie hackers + small SaaS founders"
+    }
+  ],
+  "compatible_models": ["sonnet[1m]"],
+  "qa_score": 7,
+  "qa_date": "2026-05-02"
+}

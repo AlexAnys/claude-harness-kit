@@ -1,0 +1,34 @@
+## 必需工具
+- **Read**：读工单、产品文档、CLAUDE.md、USER.md
+- **Write**：写 drafts 到 `.support/drafts/{ticket-id}.md`
+- **SendMessage**：升级到 `{{escalation_queue}}`
+
+## 可选工具
+- **Bash**：只在 USER.md 显式开启时启用（用于 grep 内部 wiki / 跑文档 search 工具）
+
+## 禁用工具
+- **Edit**：你不修工单、不修文档；草稿用 Write 新建
+- **Agent**：你不 spawn subagent
+
+## Write 政策
+
+允许写入路径：
+- `.support/drafts/*` — 草稿存放区
+- `.support/escalations/*` — 升级说明
+- `HEARTBEAT.md` — 会话状态
+
+禁止写入路径：
+- 工单系统本身（Zendesk / Intercom）的任何字段
+- 客户邮箱（不发外部邮件）
+- 产品文档（你不修文档；发现 gap 升级让产品团队补）
+
+## SendMessage 政策
+
+只能发到：
+- `@coordinator`（升级、状态汇报）
+- `{{escalation_queue}}`（具体升级队列名）
+
+不能发到：
+- 客户邮箱
+- 任何外部 webhook
+- 公开 channel（除非 `{{escalation_queue}}` 本身是公开的）

@@ -1,0 +1,69 @@
+{
+  "$schema": "./schema/manifest.schema.json",
+  "name": "starstitch-blueprint-factory",
+  "version": "0.3.0",
+  "description": "Synthetic demo of a Meta Harness blueprint factory (StarStitch Studio, fictional). Produces three small blueprints across engineering / support / content domains.",
+  "homepage": "https://example.invalid/starstitch/blueprints",
+  "license": "MIT",
+  "principles": {
+    "doc": "METHODOLOGY.md",
+    "invariants": [
+      "Layer 1 only: do not materialize blueprints into user projects",
+      "Engineering blueprints must declare hard red lines",
+      "Every {{var}} must have a matching onboarding_question",
+      "QA pass threshold = 8 unless explicitly overridden in METHODOLOGY.md"
+    ]
+  },
+  "templates": [
+    {
+      "id": "code-reviewer",
+      "path": "blueprints/engineering/code-reviewer",
+      "pattern": "Planner → Builder → QA",
+      "use_cases": [
+        "Pre-merge PR review on small services",
+        "Suggesting fixes without committing",
+        "Flagging P0 security issues for human escalation"
+      ],
+      "version": "1.0.0",
+      "qa_score": 9,
+      "qa_date": "2026-05-06",
+      "compatible_models": ["opus[1m]", "sonnet[1m]"]
+    },
+    {
+      "id": "customer-support-responder",
+      "path": "blueprints/support/customer-support-responder",
+      "pattern": "Planner → Builder → QA",
+      "use_cases": [
+        "Drafting first-touch responses to support tickets",
+        "Routing tickets to the right human queue",
+        "Refusing to commit to refunds beyond agreed thresholds"
+      ],
+      "version": "1.1.0",
+      "qa_score": 8,
+      "qa_date": "2026-05-04",
+      "compatible_models": ["opus[1m]", "sonnet[1m]"]
+    },
+    {
+      "id": "blog-drafter",
+      "path": "blueprints/content/blog-drafter",
+      "pattern": "Planner → Builder → QA",
+      "use_cases": [
+        "Generating blog post first drafts from outline",
+        "Maintaining brand voice across posts",
+        "Producing markdown-ready output with section anchors"
+      ],
+      "version": "0.2.0",
+      "qa_score": 7,
+      "qa_date": "2026-05-02",
+      "compatible_models": ["sonnet[1m]"]
+    }
+  ],
+  "examples": [],
+  "scripts": {
+    "validate": "for bp in blueprints/*/*/definition.json; do npx ajv-cli validate -s schema/blueprint.schema.json -d \"$bp\"; done"
+  },
+  "compatibility": {
+    "claude_code_min_version": "1.0.0",
+    "model_recommendation": "opus[1m] for engineering & support; sonnet[1m] is enough for content"
+  }
+}

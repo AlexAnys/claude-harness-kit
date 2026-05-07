@@ -1,0 +1,78 @@
+{
+  "$schema": "./reference/schemas/manifest.schema.json",
+  "name": "claude-harness-kit",
+  "version": "0.1.0",
+  "description": "Multi-agent harness infrastructure for Claude Code subscribers — build production-grade Coordinator/Generator/Evaluator workflows in 30 minutes.",
+  "homepage": "https://github.com/AlexAnys/claude-harness-kit",
+  "license": "MIT",
+  "principles": {
+    "doc": "PRINCIPLES.md",
+    "invariants": [
+      "planner-not-equal-generator",
+      "generator-not-equal-evaluator",
+      "agent-teams-isolation",
+      "coordinator-aligns-intent",
+      "tool-restriction-enforces-process",
+      "overlay-not-replace",
+      "files-as-audit-trail",
+      "experience-layer-feedback",
+      "dynamic-exit-conditions",
+      "test-md-validates-harness"
+    ]
+  },
+  "templates": [
+    {
+      "id": "software-dev",
+      "path": "templates/software-dev",
+      "pattern": "Coordinator → Builder → QA",
+      "use_cases": ["app development", "library", "CLI", "feature delivery"]
+    },
+    {
+      "id": "knowledge-wiki",
+      "path": "templates/knowledge-wiki",
+      "pattern": "Coordinator → Compiler → QA",
+      "use_cases": ["personal wiki", "research notes", "knowledge base", "vault"]
+    },
+    {
+      "id": "operations",
+      "path": "templates/operations",
+      "pattern": "Coordinator → Executor → Monitor",
+      "use_cases": ["triage", "support", "data ops", "ongoing pipelines"]
+    },
+    {
+      "id": "orchestrator",
+      "path": "templates/orchestrator",
+      "pattern": "CoS → Advisor → Ops",
+      "use_cases": ["multi-project coordination", "portfolio management", "chief of staff"]
+    },
+    {
+      "id": "automation-task",
+      "path": "templates/automation-task",
+      "pattern": "task-planner → task-executor → task-reviewer",
+      "use_cases": ["scheduled jobs", "cron + agent", "daily/weekly automation"]
+    },
+    {
+      "id": "meta-harness",
+      "path": "templates/meta-harness",
+      "pattern": "Planner → Builder → QA (for generating other harnesses/blueprints)",
+      "use_cases": ["agent blueprint factories", "scaffold generators", "meta tooling"]
+    }
+  ],
+  "examples": [
+    "demo-knowledge-base",
+    "demo-oss-lab",
+    "demo-orchestrator",
+    "demo-automation-tasks",
+    "demo-meta-blueprints"
+  ],
+  "scripts": {
+    "init": "scripts/init-harness.sh",
+    "overlay": "scripts/overlay-existing.sh",
+    "upgrade": "scripts/upgrade-harness.sh",
+    "verify": "scripts/verify-harness.sh"
+  },
+  "compatibility": {
+    "claude_code_min_version": "1.0.0",
+    "model_recommendation": "opus[1m] or sonnet[1m] for Coordinator; sonnet for Builder/QA"
+  }
+}

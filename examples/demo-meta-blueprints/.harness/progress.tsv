@@ -1,0 +1,21 @@
+timestamp	unit	event	round	status	actor	duration_s	note
+2026-05-06T09:12:04Z	code-reviewer	intake	1	IN_PROGRESS	coordinator		new blueprint requested by eng team
+2026-05-06T09:18:31Z	code-reviewer	spec_written	1	IN_PROGRESS	planner	387	contract written; 4 placeholders proposed
+2026-05-06T09:19:02Z	code-reviewer	build_start	1	IN_PROGRESS	builder
+2026-05-06T09:41:57Z	code-reviewer	build_done	1	IN_PROGRESS	builder	1375	5 files; SOUL=95 lines; tools.forbidden=[Edit,Agent]
+2026-05-06T09:42:11Z	code-reviewer	qa_start	1	IN_PROGRESS	qa
+2026-05-06T09:48:50Z	code-reviewer	qa_done	1	PASS	qa	399	9/10 — content -1 for AGENTS Phase 4 missing verdict rubric
+2026-05-06T09:49:08Z	code-reviewer	verdict	1	PASS	coordinator		commit and update manifest
+2026-05-06T09:50:22Z	code-reviewer	commit	1	PASS	coordinator		feat(blueprints): add engineering/code-reviewer v1.0.0
+2026-05-04T14:02:11Z	customer-support-responder	intake	1	IN_PROGRESS	coordinator		support team requested first-touch responder
+2026-05-04T14:33:48Z	customer-support-responder	build_done	1	IN_PROGRESS	builder	1897	missing wellbeing-flag escalation in AGENTS
+2026-05-04T14:41:02Z	customer-support-responder	qa_done	1	GAP	qa	434	7/10 — content -2 for missing wellbeing escalation + tone clause
+2026-05-04T15:10:19Z	customer-support-responder	build_done	2	IN_PROGRESS	builder	1737	added wellbeing-flag + 5 escalation paths; refined禁用措辞 list
+2026-05-04T15:17:41Z	customer-support-responder	qa_done	2	PASS	qa	442	8/10 — content -1, parameter coverage -1; PASS at threshold
+2026-05-04T15:18:30Z	customer-support-responder	commit	2	PASS	coordinator		feat(blueprints): add support/customer-support-responder v1.1.0
+2026-05-02T11:09:55Z	blog-drafter	intake	1	IN_PROGRESS	coordinator		content team wants minimal draft helper
+2026-05-02T11:35:21Z	blog-drafter	build_done	1	IN_PROGRESS	builder	1526	minimal: only definition + SOUL; no AGENTS/IDENTITY/TOOLS
+2026-05-02T11:42:08Z	blog-drafter	qa_done	1	GAP	qa	407	6/10 — templates -1, content -1, onboarding -1
+2026-05-02T13:18:42Z	blog-drafter	build_done	2	IN_PROGRESS	builder	1714	expanded SOUL to 76 lines; added voice rubric table
+2026-05-02T13:24:33Z	blog-drafter	qa_done	2	PASS	qa	351	7/10 — accepted as experimental; manifest marked v0.2.0
+2026-05-02T13:25:20Z	blog-drafter	commit	2	PASS	coordinator		feat(blueprints): add content/blog-drafter v0.2.0 (experimental)

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../schema/blueprint.schema.json",
+  "id": "support/customer-support-responder",
+  "name": "Customer Support Responder",
+  "description": "Drafts first-touch responses to inbound support tickets, routes to the right human queue, and refuses to commit to refunds beyond agreed thresholds.",
+  "role": "specialist",
+  "domain": "support",
+  "version": "1.1.0",
+  "tools": {
+    "required": ["Read", "Write"],
+    "optional": ["Bash"],
+    "forbidden": ["Edit", "Agent"]
+  },
+  "templates": {
+    "soul": "SOUL.md.tmpl",
+    "agents": "AGENTS.md.tmpl",
+    "identity": "IDENTITY.md.tmpl",
+    "tools": "TOOLS.md.tmpl"
+  },
+  "onboarding_questions": [
+    {
+      "var": "company_name",
+      "question": "公司全名（用于客服回复签名）"
+    },
+    {
+      "var": "max_refund_amount",
+      "question": "可代表公司同意的最大退款金额（USD），超出必须升级",
+      "default": "50"
+    },
+    {
+      "var": "escalation_queue",
+      "question": "升级队列名（Zendesk / Intercom / 内部工具的队列）",
+      "default": "tier-2-queue"
+    },
+    {
+      "var": "tone",
+      "question": "回复语气调性",
+      "default": "warm-and-direct",
+      "options": ["formal", "warm-and-direct", "casual", "concise-only"]
+    }
+  ],
+  "compatible_models": ["opus[1m]", "sonnet[1m]"],
+  "qa_score": 8,
+  "qa_date": "2026-05-04"
+}

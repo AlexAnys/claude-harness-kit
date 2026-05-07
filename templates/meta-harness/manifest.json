@@ -1,0 +1,11 @@
+{
+  "$schema": "./schema/manifest.schema.json",
+  "name": "your-meta-harness",
+  "version": "0.1.0",
+  "description": "Your blueprint factory description here.",
+  "license": "MIT",
+  "blueprints": [],
+  "compatibility": {
+    "claude_code_min_version": "1.0.0"
+  }
+}
