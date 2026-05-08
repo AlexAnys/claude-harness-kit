@@ -1,60 +1,51 @@
 # claude-harness-kit
 
-> 给订阅 Claude Code 的"超级个体"用的多智能体 Harness 基础设施。30 分钟搭好你项目里 Coordinator/Generator/Evaluator 三角，把执行 + 自检的反馈环交给 Claude，把精力放回最高价值的宏观决策。
+> 5 套现成的 multi-agent harnesses，给订阅 Claude Code 的"超级个体"。把一个文件夹拷到自己机器上，在里面打开 Claude Code，整套 agent 团队就能帮你完成它擅长的那类工作（装开源工具、整理知识、跨项目协调、定时任务、生成 agent blueprint）。
 
 ---
 
 ## English TL;DR
 
-**What is this**: A toolkit that lets Claude Code subscribers stand up production-grade multi-agent harnesses (Coordinator → Generator → Evaluator) in any project, in under 30 minutes.
-
-**Why it exists**: After OpenClaw was disabled by SRP, Claude Code subscribers lost a major path to building agentic infrastructure. This kit is one alternative — battle-tested patterns distilled from 5+ production harnesses, packaged as templates anyone can clone and adapt.
-
-**Three invariants** that anchor everything:
-- **Planner ≠ Generator** — the writer of the spec must not be the writer of the implementation
-- **Generator ≠ Evaluator** — the doer must not be the judge
-- **Agent Teams must be isolated** — coordinated only through a Coordinator that aligns intent
-
-**What's inside**: 10 principles, 6 templates (software dev / knowledge wiki / operations / orchestrator / automation tasks / meta-harness), 5 synthetic examples, init/overlay/upgrade scripts. Everything is MIT licensed.
-
-**Get started**: `bash scripts/init-harness.sh software-dev ~/dev/your-project`
+A toolkit of multi-agent Claude Code harnesses, ready to deploy. Each framework is a folder you copy to your machine. Opening Claude Code in that folder activates a coordinator agent that orchestrates a domain-specific team. v0.2.0 ships `opensource-lab` (7-agent team for installing/comparing/maintaining open-source projects); 4 more frameworks are planned. MIT licensed, alternative path for users post-OpenClaw, methodology built on Anthropic's harness design article.
 
 ---
 
-## 缘起
+## 框架速览
 
-OpenClaw 被 SRP 禁用之后，订阅 Claude Code 的开发者失去了一个主要的"agentic 基础设施"路径。本仓库不是 OpenClaw 的复刻，而是另一条路：**让你只用 Claude Code 自己的 Agent + Skill + Hook 体系，在 30 分钟内为任意项目搭好生产级多智能体 Harness**。
+> **v0.2.0 状态**：只有 `opensource-lab` 完整可部署。其余 4 个 framework 规划中，会在后续版本陆续 ship。
 
-它把作者在 5 套生产 Harness 中迭代出的模式抽象出来，做成可一键复制的模板：
+| 框架 | 状态 | 用来做什么 | 角色团队 |
+|---|---|---|---|
+| **`opensource-lab`** | ✅ ready | 发现 / 安装 / 对比 / 维护开源项目，每个项目隔离在各自文件夹里 | 7 角色：coordinator / scout / planner / executor / qa / curator / comparator |
+| `llm-wiki` | 🚧 planned | 把日记 / 笔记 / 网页剪藏编译成结构化知识库，跨源综合 | coordinator / compiler / qa |
+| `claude-code-orchestrator` | 🚧 planned | 跨多个项目的 portfolio 协调（你有 5+ 项目时用） | CoS / advisor / ops |
+| `automation` | 🚧 planned | 定时任务（每日 / 每周 / 每月 cron）+ executor + reviewer 闭环 | task-planner / task-executor / task-reviewer |
+| `meta-harness-blueprints` | 🚧 planned | 批量生产 agent blueprint 的工厂（高级用法） | @planner / @builder / @qa |
 
-- LLM Wiki（个人知识编译）
-- Open Source Lab（开源项目研究）
-- Claude Code Orchestrator（跨项目协调）
-- Daily Journal Automation（每日定时任务）
-- OpenClaw Agent Blueprints（agent 模板批量生产）
+`frameworks/opensource-lab/` 下是**完整、可直接拷贝**的——`.claude/agents/` (7 个角色)、`.claude/hooks/`、scripts (6 个 OSS Lab 专属)、`.harness/{experience,templates}` 全部就位。
 
-每套都被剥离掉项目特定知识、脱敏后做成模板。你的项目从中选一种最匹配的，5 分钟内可以跑起来。
+## Prerequisites
 
----
+| 依赖 | 必要性 | 用途 | 没有的话 |
+|---|---|---|---|
+| **Claude Code subscription**（含 persistent team / SendMessage） | **必需** | 整个 kit 的运行基础 | 用不了 |
+| `bash 4+` + 标准 Unix 工具（find / grep / sed / jq） | **必需** | 部署脚本 + hooks | 部署 fail |
+| `bws`（Bitwarden Secrets Manager） | **opensource-lab 强烈建议** | Playbook B/D/E 的 secrets 处理 | executor 会降级到 .env plaintext，并在 QA 报告中警告 |
+| `docker` + `docker compose` | **Playbook D 必需** | 装 docker-compose 风格的项目 | Playbook D 不可用 |
+| `gh`（GitHub CLI） | **建议** | upstream-digest.sh、Playbook E 的 `gh repo create` | upstream-digest 跑不了；Playbook E 要手动 |
+| `mise` 或 `asdf` | **建议** | `.tool-versions` 的 per-project runtime 隔离 | 隔离弱化（runtime pin 仅文档化） |
+| `gstack` plugin（含 `/qa-only`、`/browse`） | **建议** | qa.md 的 web UI 测试 | qa.md 降级为手动 curl + 浏览器 smoke test |
 
-## 三个核心不变量
+部署后跑 `bash scripts/preflight.sh` 自动检查（v0.2.1 起）。
 
-这是 Harness 设计的硬约束，**违反任何一条都会以可预测的方式失效**：
+## 怎么用（5 分钟）
 
-### (a) Planner ≠ Generator
-写计划的人不能是写实现的人。否则 spec 会被实现细节污染，沦为"事后说明"，对生成阶段失去引导价值。
-
-### (b) Generator ≠ Evaluator
-做事的人不能是判分的人。LLM 评价自己产出时存在结构性偏高（self-persuasion bias），让独立 Evaluator 单独调教评分严格度比让 Generator 自我批评有效得多。类比 GAN：Generator 试图通过，Evaluator 试图挑刺，对抗驱动质量。
-
-### (c) Agent Teams 必须隔离 + Coordinator 对齐意图
-Generator 与 Evaluator 必须以**持久化 Team 成员**身份存在，通过 SendMessage 直接对话，**不是一次性 subagent**。Coordinator 是用户与 Team 之间的唯一接口，首要职责是**对齐意图**——宁可多问一句，不要把错的目标执行得很好。
-
-完整 10 条不变量见 [PRINCIPLES.md](./PRINCIPLES.md)。
-
----
-
-## 5 分钟上手
+> **重要概念**：这是**两个不同的 Claude Code 实例**。
+>
+> 1. 在 **kit 仓库根**跑的 `claude` → 你看到的是 **onboarding orchestrator**（kit 自己的 CLAUDE.md），引导你部署框架。
+> 2. 部署完后，cd 到部署路径再跑的 `claude` → 你看到的是**已部署 lab 自己的 coordinator**（lab 的 CLAUDE.md），开始管理你的开源项目。
+>
+> 这两个实例不共享上下文。完成 onboarding 后请 quit + 重启 Claude Code。
 
 ### 1. 克隆这个仓库
 
@@ -63,147 +54,84 @@ git clone https://github.com/AlexAnys/claude-harness-kit.git
 cd claude-harness-kit
 ```
 
-### 2. 选一个模板
-
-```
-software-dev      # 写代码 / 跑测试 / 部署
-knowledge-wiki    # 整理笔记 / 知识库 / vault
-operations        # 处理持续到来的事项（issue / ticket）
-orchestrator      # 协调多个项目的 portfolio
-automation-task   # 定期 cron 任务
-meta-harness      # 批量生产 agent 模板
-```
-
-模式选择决策树见 [METHODOLOGY.md](./METHODOLOGY.md)。
-
-### 3. 一键 init 到你的项目
+### 2. 在仓库根打开 Claude Code
 
 ```bash
-bash scripts/init-harness.sh software-dev ~/dev/your-project
+claude
 ```
 
-这会在 `~/dev/your-project/` 下增量创建：
+仓库根的 `CLAUDE.md` 是 **onboarding orchestrator**——Claude Code 会立刻欢迎你并给三个选项：
 
+- (a) 部署 opensource-lab 到你选的路径
+- (b) 用 **MetaSkill**（你的 `harness-design` skill）为某个独特项目搭建定制 harness
+- (c) 先读 `PRINCIPLES.md` 了解方法论
+
+### 3a. 部署 opensource-lab
+
+```bash
+bash scripts/deploy.sh opensource-lab ~/dev/my-lab
 ```
-.claude/agents/{coordinator,builder,qa}.md
-.claude/settings.json
-.harness/{spec.md, progress.tsv, test.md, experience/, contracts/, reports/}
+
+脚本把 `frameworks/opensource-lab/` 完整拷到 `~/dev/my-lab/`。然后：
+
+```bash
+cd ~/dev/my-lab && claude
 ```
 
-不会动你已有的 `CLAUDE.md`、`package.json`、`.github/workflows/` 等任何文件（**Overlay 原则**）。
+`my-lab` 自带的 `CLAUDE.md` 让 Claude Code 自动进入 `coordinator` 角色，6+1 agent 团队启动。从这一刻起，你只需告诉它"装 https://github.com/some-org/some-tool"，team 会处理 scout / plan / install / QA / 注册到 registry 的全流程。
 
-### 4. 启动 Claude Code
+### 3b. 定制 harness（MetaSkill 路径）
+
+如果你的项目不匹配 opensource-lab（比如要做"医学论文翻译流水线"），用你已有的 `harness-design` skill：
 
 ```bash
 cd ~/dev/your-project
 claude
+> /harness-design
 ```
 
-由于 `.claude/settings.json` 中预设了 `"agent": "coordinator"`，你会自动进入 Coordinator。它会：
-1. 读 `CLAUDE.md`（你的项目历史规则）
-2. 读 `.harness/spec.md`（当前任务）
-3. 与你澄清意图，然后调度 Builder 执行
-4. Builder 完成后由 QA 独立评估
-5. 写入 `.harness/progress.tsv` 与 `.harness/reports/`
+详见 `docs/install-metaskill.md`。
 
-### 5. 第一次运行先跑 test.md
+### 4. 验证
 
 ```bash
-claude "请按照 .harness/test.md 验收 Harness 配置"
+bash scripts/verify-deployment.sh ~/dev/my-lab
 ```
 
-确保三角色工具集、settings.json、hook 都正常。
-
----
+跑一组检查：agent 工具集是否对、hook 是否可执行、`.harness/` 是否齐全、settings.json 是否含 `"agent": "coordinator"` 等。
 
 ## 仓库结构
 
 ```
 claude-harness-kit/
-├── README.md                  # 你正在读的文件
-├── PRINCIPLES.md              # 10 不变量 + 5 反模式
-├── METHODOLOGY.md             # 6 种 Harness 模式 + 决策树
-├── docs/                      # 9 篇深入解释
-├── templates/                 # 6 套现成模板
-│   ├── software-dev/
-│   ├── knowledge-wiki/
-│   ├── operations/
-│   ├── orchestrator/
-│   ├── automation-task/
-│   └── meta-harness/
-├── examples/                  # 5 套合成案例（运行即所得）
-│   ├── demo-knowledge-base/
-│   ├── demo-oss-lab/
-│   ├── demo-orchestrator/
-│   ├── demo-automation-tasks/
-│   └── demo-meta-blueprints/
+├── README.md                          # 本文件
+├── CLAUDE.md                          # Onboarding orchestrator（Claude Code 在仓库根打开时读这个）
+├── PRINCIPLES.md                      # 10 不变量 + 5 反模式（方法论）
+├── CHANGELOG.md
+├── LICENSE                            # MIT
+├── frameworks/                        # ⬅ 主体内容
+│   └── opensource-lab/                # ✅ ready (33 文件)
 ├── scripts/
-│   ├── init-harness.sh        # 一键覆盖到目标项目
-│   ├── overlay-existing.sh    # 在已有项目上叠加（保留 CLAUDE.md）
-│   ├── upgrade-harness.sh     # 升级模板版本
-│   └── verify-harness.sh      # 跑 test.md 自检
-├── reference/                 # 跨模板共用的原子资产
-│   ├── agents/                # 8 个 agent prompt 模板
-│   ├── hooks/                 # SessionStart / Stop hook 配方
-│   ├── settings.json.template
-│   └── schemas/               # blueprint / manifest schema
-├── manifest.json              # 模板版本注册表
-└── CLAUDE.md                  # 让仓库自身也走 Harness
+│   ├── deploy.sh                      # bash deploy.sh <framework> <target>
+│   └── verify-deployment.sh           # bash verify-deployment.sh <target>
+└── docs/
+    └── install-metaskill.md           # 怎么安装 / 引用 harness-design skill
 ```
 
----
+## 缘起
 
-## 6 种模式速览
+OpenClaw 被 SRP 禁用之后，订阅 Claude Code 的开发者失去了一条搭建 agent 基础设施的主要路径。本仓库提供另一条——**完全运行在 Claude Code 自身工具体系（Agent / SendMessage / TeamCreate / Hooks）上**。
 
-| 模式 | 三角色 | 适用 |
-|---|---|---|
-| **software-dev** | Coordinator → Builder → QA | app / library / CLI / feature |
-| **knowledge-wiki** | Coordinator → Compiler → QA | personal wiki / 笔记 / vault |
-| **operations** | Coordinator → Executor → Monitor | triage / support / pipeline |
-| **orchestrator** | CoS → Advisor → Ops | 跨 5+ 项目 portfolio |
-| **automation-task** | task-planner → task-executor → task-reviewer | cron + agent |
-| **meta-harness** | @planner → @builder → @qa | blueprint factory |
+每个 framework 都是作者在真实项目里跑了数月的实战版本，去除了私人项目记录与敏感配置后发布。`experience/` 层的踩坑与模式都是真实的（项目名脱敏到 shape，技术细节完整保留）。
 
----
+## 三个核心不变量
 
-## 与 OpenClaw / Claude Code 的关系
+详见 [PRINCIPLES.md](./PRINCIPLES.md)：
 
-- **不依赖 OpenClaw**：本 kit 完全运行在 Claude Code 自身的 Agent / Skill / Hook 体系上。
-- **不替代 Claude Code**：它增强 Claude Code 的协作模式，让你的项目从"单 Claude 跑命令"升级到"多 agent 团队 + 反馈环"。
-- **致敬 OpenClaw 思想**：Coordinator/Builder/QA 三角分离的实践经验来自 OpenClaw 时期的多 agent 编排，本 kit 把这套思想适配到了 Claude Code 原生工具链。
+1. **Planner ≠ Generator** — 写计划的人不能是写实现的人
+2. **Generator ≠ Evaluator** — 做事的人不能是判分的人
+3. **Agent Teams 必须隔离** — 通过 Coordinator 对齐用户意图
 
----
+## 致谢 / License
 
-## 适合谁
-
-- ✅ **订阅 Claude Code Pro / Max** 想搭 agent 基础设施的开发者
-- ✅ **个人开发者**有 1+ 项目希望减少手工 babysit
-- ✅ **小团队**希望用统一方法论协作多个 Claude Code 实例
-- ❌ 没有 Claude Code 订阅的用户（本 kit 重度依赖 Agent / SendMessage / Hook）
-- ❌ 期望 zero-config 框架的用户（这是配置 + 文件约定，不是代码框架）
-
----
-
-## 贡献
-
-- 提交模板：见 `.github/ISSUE_TEMPLATE/new-template-request.md`
-- 分享你迭代出的 pattern：见 `.github/ISSUE_TEMPLATE/harness-pattern-share.md`
-- 报告 bug：见 `.github/ISSUE_TEMPLATE/bug-report.md`
-
-详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
-
----
-
-## 致谢
-
-- Anthropic 的 [Harness Design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps) 文章奠定了核心方法论
-- OpenClaw 的多 agent 编排实践提供了三角色分离的早期验证场地
-- 5 套生产 Harness 的真实迭代提供了模板的原始素材
-
----
-
-## License
-
-MIT — 见 [LICENSE](./LICENSE)。
-
-最大化"超级个体"自由复用：fork、改、发布、商用都可以。
+方法论建立在 Anthropic 的 [Harness Design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps) 文章之上。MIT — fork、改、商用都可以。

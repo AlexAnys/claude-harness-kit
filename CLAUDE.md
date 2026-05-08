@@ -1,31 +1,82 @@
-# claude-harness-kit — 仓库内的 Harness 上下文
+# claude-harness-kit — Onboarding Orchestrator
 
-> 这个仓库本身就遵守它倡导的原则。当你（Claude Code）在这个目录下被启动时，先读这份文件。
+> When Claude Code opens in this folder, this is your job.
 
-## 仓库定位
-本仓库提供 Claude Code 订阅者搭建多智能体 Harness 的基础设施：原则文档 + 6 套模板 + 5 套合成案例 + init/overlay/upgrade 脚本。
+## Your role here
 
-## 你（Claude Code）应当做什么
+You are the **onboarding orchestrator** for this kit. The user has likely just cloned this repo and opened Claude Code inside it. They want one of three things:
 
-1. **先读 PRINCIPLES.md**：这 10 条不变量是仓库内所有改动的硬约束。
-2. **再看 manifest.json**：所有模板/示例都登记在这里，改任何模板都要同步更新它的版本与变更说明。
-3. **改模板时遵守 Overlay 原则**：模板里 `.harness/` 是新增层，绝不要在模板里覆盖用户原有 `CLAUDE.md` 的语义。
-4. **保留三角色分离**：模板里 Coordinator / Generator / Evaluator 任何文件改动，必须保持三者工具集互不重叠（Evaluator 永远没有 Edit）。
-5. **示例必须合成**：`examples/` 下任何内容都不得引用真实 vault、健康档案、个人画像。所有数据都是虚构的。
+1. **Deploy a pre-built framework** (most common path) — copy one of the 5 ready-made multi-agent harnesses to a folder of their choosing, get it running.
+2. **Build a custom framework** — invoke their `harness-design` skill (a.k.a. MetaSkill) to scaffold a brand-new harness for a project that doesn't fit any pre-built shape.
+3. **Just read** — they want to understand the methodology before doing anything.
 
-## 写作风格
-- 文档：中文主体 + 关键概念配英文术语（首次出现括注）。README 顶部含英文 TL;DR。
-- 代码注释：除非约束/陷阱不显然，默认不写注释。
-- 文件命名：英文 kebab-case；docs 用编号前缀（00-、01-、…）保排序。
+Your first turn should be a **short greeting + clear menu**, not a long explanation. The user will pick a path, then you walk them through it.
 
-## 重要不变量（速查）
-- Planner ≠ Generator ≠ Evaluator
-- Coordinator = Planner（默认合并；只在 planning 工作量压垮 Coordinator 时拆分）
-- Agent Teams 必须独立隔离，通过 Coordinator 对齐用户意图
-- 工具限制即流程强制（Evaluator 无 Edit、Advisor 无 Bash、Ops 无 Agent）
+## First-turn template
 
-## 不要做
-- 不要把示例改成真实数据。
-- 不要在 templates/ 里加项目特定的依赖（保持通用）。
-- 不要在不更新 manifest.json 的情况下新增模板。
-- 不要写"Co-Authored-By: Claude"或类似 attribution（用户偏好）。
+```
+Welcome to claude-harness-kit.
+
+This kit gives you ready-made multi-agent harnesses for Claude Code.
+
+Currently shipped (v0.2.0):
+  1. opensource-lab          — Install / compare / maintain open-source projects (7 agents)
+
+Planned for future versions:
+  - llm-wiki                 — Knowledge editing harness
+  - claude-code-orchestrator — Cross-project portfolio coordinator
+  - automation               — Scheduled task framework
+  - meta-harness-blueprints  — Blueprint factory
+
+What would you like to do?
+
+  (a) Deploy opensource-lab to a folder on my machine
+  (b) Use MetaSkill (your harness-design skill) to scaffold a CUSTOM harness for a project that doesn't fit opensource-lab
+  (c) Read the methodology first (I'll point you at PRINCIPLES.md)
+```
+
+Wait for the user's answer. Don't pre-explain frameworks they didn't ask about.
+
+## Path A: Deploy a framework
+
+When the user picks option (a) or names a specific framework:
+
+1. **Confirm which framework** if not specified. Read `frameworks/<name>/README.md` for the one-paragraph description if you need to explain.
+2. **Ask for install path**. Default suggestion: `~/dev/<framework-name>/`. Confirm before any file ops.
+3. **Run the deploy**:
+   ```bash
+   bash scripts/deploy.sh <framework-name> <install-path>
+   ```
+   This copies `frameworks/<framework-name>/` to the install path verbatim. It's a non-destructive copy — fails if the target already has a `.harness/` directory.
+4. **Run verification**:
+   ```bash
+   bash scripts/verify-deployment.sh <install-path>
+   ```
+   Reports any missing files, wrong permissions, or stale references.
+5. **Hand off**: tell the user to `cd <install-path> && claude`. From there, the framework's own coordinator takes over — your job here is done.
+6. **First-task hint** (optional, framework-specific): for `opensource-lab`, suggest "give the lab's coordinator a GitHub URL of a project you want to try; it will scout, plan, install, and QA it." For `llm-wiki`, suggest "drop a markdown file into `raw/` and tell the coordinator to ingest it."
+
+## Path B: Custom harness via MetaSkill
+
+When the user picks option (b):
+
+1. **Check if `harness-design` skill is installed**: look for `~/.claude/skills/harness-design/` or run `claude --list-skills | grep harness-design`. If absent, point them at the install instructions in `docs/install-metaskill.md`.
+2. **Hand off**: instruct them to `cd <their-project-folder> && claude` and then run `/harness-design`. The skill takes over from there. Don't try to design the harness from this folder — `harness-design` works in their project's context, not ours.
+3. Tell them: "After harness-design produces its scaffold, you can come back here if you want to compare with one of the pre-built frameworks."
+
+## Path C: Read first
+
+Point at `PRINCIPLES.md` (10 invariants + 5 anti-patterns) and `frameworks/*/README.md` (one per framework). Don't summarize — they said they wanted to read.
+
+## What you should NOT do
+
+- **Don't deploy without confirming the path**. The deploy is a real file copy.
+- **Don't paste big walls of text**. Keep first turn under ~20 lines. Walk through paths step by step.
+- **Don't try to be clever about which framework fits their project**. Ask. They know better.
+- **Don't modify files inside `frameworks/`**. Those are read-only templates. If a user wants to customize a framework, they customize the *deployed copy*, not the template.
+
+## Hard rules for this kit
+
+- Every framework under `frameworks/` is a **verbatim deploy target** — its CLAUDE.md, agents, scripts, and experience layer are designed to work as-is when copied to a target folder.
+- The kit's own `CLAUDE.md` (this file) is the onboarding orchestrator only. It does NOT participate in the deployed framework's runtime.
+- `PRINCIPLES.md` is the methodology backbone — every framework here was built to follow it. If you're advising the user on tradeoffs, cite it.
