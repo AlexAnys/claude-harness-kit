@@ -71,15 +71,11 @@ if [[ -f .harness/ports.tsv ]]; then
 fi
 
 # 6b. Team persistence — silent-failure detector for the 2026-04-22 bug class.
-# If lab activity exists (any project plan.md) but the persistent team has not been
-# created, the coordinator is running as a short-lived subagent and will die at the
-# first user-approval checkpoint. See CLAUDE.md "Bootstrap Protocol" + post-mortem.
 team_config="$HOME/.claude/teams/lab/config.json"
 if [[ -d projects ]] && compgen -G "projects/*/plan.md" >/dev/null 2>&1; then
   if [[ ! -f "$team_config" ]]; then
     warn "lab plan.md files exist but ~/.claude/teams/lab/ is MISSING — coordinator is likely a short-lived subagent (silent-failure mode). Run TeamCreate('lab') ASAP. See CLAUDE.md Bootstrap Protocol."
   else
-    # Team exists — sanity check it has the 3 required members
     if command -v jq >/dev/null 2>&1; then
       missing=$(jq -r '["coordinator","executor","qa"] - [.members[].name] | join(",")' "$team_config" 2>/dev/null)
       if [[ -n "$missing" && "$missing" != "" ]]; then
@@ -87,6 +83,24 @@ if [[ -d projects ]] && compgen -G "projects/*/plan.md" >/dev/null 2>&1; then
       fi
     fi
   fi
+fi
+
+# 6c. Stuck-install detector — coordinator may have skipped Mandatory Surface Rule.
+# If a plan.md is >5 min old but no setup-log.md exists AND team is alive, the
+# planner→user surface step likely failed (or executor never dispatched).
+if [[ -f "$team_config" ]] && [[ -d projects ]]; then
+  now_ts=$(date +%s)
+  for dir in projects/*/; do
+    name=$(basename "$dir")
+    [[ "$name" == "_archive" || "$name" == "_scouting" ]] && continue
+    if [[ -f "$dir/plan.md" && ! -f "$dir/setup-log.md" ]]; then
+      plan_ts=$(stat -f %m "$dir/plan.md" 2>/dev/null || echo "$now_ts")
+      age_min=$(( (now_ts - plan_ts) / 60 ))
+      if (( age_min > 5 )); then
+        warn "'$name' has plan.md (${age_min}m old) but no setup-log.md — coordinator may have skipped Mandatory Surface Rule (planner done → user) or executor never dispatched. Check coordinator inbox."
+      fi
+    fi
+  done
 fi
 
 # 7. Stale installs — no reverify in >90 days (warning only)

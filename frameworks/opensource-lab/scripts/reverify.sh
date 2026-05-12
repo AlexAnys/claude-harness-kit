@@ -8,7 +8,7 @@
 # Read-only by intent: no fixes, only surfaces drift. @curator then decides.
 #
 # Usage:
-#   scripts/reverify.sh <project-name>
+#   scripts/reverify.sh quartz
 #   scripts/reverify.sh --all            # every 'installed' / 'adopted' project
 
 set -uo pipefail

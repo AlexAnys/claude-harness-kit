@@ -1,78 +1,93 @@
-# Open Source Lab — Framework
+# opensource-lab — friction=1 经验驱动版
 
-A 7-agent harness that turns Claude Code into a research-and-install assistant for open-source tools. Drop this folder onto your machine, open Claude Code in it, and the team will scout candidates, plan installs, run them, score results on an 8-dimension rubric, and re-verify them on a cadence — all while accumulating reusable patterns and failure lessons across projects.
+Open-source 项目装机 / 上手 / 运维的 4-agent harness。**完整 prompt 引导 + 经验积累**，适合「想看 lab 怎么思考、要 gradient 友好上手」的用户。
 
-## What's inside
+## What you get
+
+把整个 `opensource-lab/` 文件夹拷到你想用的位置（不要覆盖到家目录），在里面打开 Claude Code，对 coordinator 说一句 `https://github.com/X/Y` —— 整套 agent 团队帮你装、引导、维护。
+
+```
+你说: "https://github.com/multica-ai/multica 装一下"
+↓
+similarity-check → planner（深度研究 + 装机前问题）→ 你审批 → executor 装 → qa 验证 → coordinator 给项目特性化 onboarding 场景
+```
+
+## 4 agents（3 persistent + 1 lazy）
+
+- **coordinator** — 你唯一对话面，路由 / 派活 / surface 结果
+- **executor** — 装机 / 配置 / debug / update，full local authority 现场解决问题
+- **qa** — 独立验证 (works / safe / uninstallable)，不评价值（用户决定）
+- **planner**（lazy）— 第一次装机时 spawn，深度研究 + 出 plan.md
+
+## 设计哲学
+
+- **Mandatory Surface Rule**：任何 phase-completion 消息必须 surface 给用户
+- **Local authority**：executor 可现场决策（端口冲突 / yaml 改写 / 凭证修复），无需事事请示
+- **Universal Action Rule**：silent idle = bug
+- **经验 compound**：`.harness/experience/{failures,patterns,playbooks,runtimes}.md` 跨项目积累
+- **3 维 QA**：works / safe / uninstallable，不评价值
+
+## 选我 vs 选 lean 版本
+
+| | **opensource-lab**（this） | `opensource-lab-lean` |
+|---|---|---|
+| 风格 | 完整 prompt 引导 | 极简 prompt + hook 强制 |
+| 适合 | 想看 lab 思考过程 / gradient 上手 | 自己懂 / 要 token 省 / 要确定性 |
+| Token 用量 | 每 turn 加载完整 CLAUDE.md + agent rules | 30 行 CLAUDE.md，按需 link |
+| Friction 实测 | 1 步（装 multica）| 1 步（同） |
+| 装机时长 | 53 min（multica） | 24 min（multica，-55%）|
+| LAN 安全保障 | qa 事后抓 + executor 修 | hook 装机前阻断 0.0.0.0 binding |
+
+两个 framework **可独立使用**，不用合并不用切换。看你 taste。
+
+## Setup
+
+```bash
+# 复制到任意位置（不要在 home 根目录展开会污染状态）
+cp -r opensource-lab ~/dev/my-lab
+cd ~/dev/my-lab
+claude  # opens Claude Code，settings.json 自动加载 coordinator 作为默认 agent
+```
+
+第一次 coordinator 启动时 Step 0 会自动 TeamCreate("lab") + 请求 team-lead spawn executor + qa。
+
+## 文件结构
 
 ```
 opensource-lab/
-├── CLAUDE.md                          # Bootstrap protocol + 6 + 1 agent overview + hard rules
-├── registry.md                        # Single source of truth for lifecycle (empty schema; you fill it)
-├── test.md                            # Acceptance checklist for the harness itself
+├── CLAUDE.md                         # Bootstrap protocol + universal rules
+├── registry.md                       # Lifecycle source of truth (空，等你装)
+├── test.md                           # Acceptance test for the harness itself
 ├── .claude/
-│   ├── settings.json                  # `"agent": "coordinator"` + Stop hook
-│   ├── hooks/qa-gate.sh               # Drift / collision warnings
+│   ├── settings.json                 # default agent = coordinator + Stop hook
+│   ├── hooks/qa-gate.sh              # 运行后扫 hygiene + silent-failure
 │   └── agents/
-│       ├── coordinator.md             # User-facing router; never plans/builds/QAs
-│       ├── scout.md                   # Category research → candidate table
-│       ├── planner.md                 # Per-project plan.md + decisions.md + data-touched.md
-│       ├── executor.md                # Install per plan, write setup-log.md
-│       ├── qa.md                      # Independent verification + scorecard
-│       ├── curator.md                 # Re-verify, upstream digest, lifecycle
-│       └── comparator.md              # Cross-project comparison reports
+│       ├── coordinator.md / executor.md / qa.md / planner.md
+│       └── _archived/                # scout/curator/comparator (前身，已砍)
 ├── .harness/
-│   ├── progress.tsv                   # Append-only lifecycle log (header only on first deploy)
-│   ├── ports.tsv                      # Port collision avoidance (header only)
-│   ├── reverify-schedule.tsv          # Curator cadence tracker (header only)
-│   ├── secrets-map.md                 # bws project × secret × consumer (placeholders only)
-│   ├── scorecard-template.md          # 8-dimension rubric (Works / Accessible / Config / Docs / Cost / Isolation / Reversibility / Upstream)
-│   ├── experience/
-│   │   ├── patterns.md                # Cross-project patterns (pre-populated with real lessons, generalized)
-│   │   ├── failures.md                # Real failure modes with root cause + fix (generalized)
-│   │   ├── playbooks.md               # 5 install recipes (A=Node SSG / B=Bun CLI+DB / C=Python uv / D=Docker Compose / E=Build-from-scratch)
-│   │   └── runtimes.md                # Toolchain conventions
-│   └── templates/
-│       ├── envrc.template
-│       ├── tool-versions.template
-│       ├── plan.md.template
-│       ├── decisions.md.template
-│       └── data-touched.md.template
-├── scripts/
-│   ├── reverify.sh <name>             # Re-run verification, write reverify-<date>.md
-│   ├── archive.sh <name>              # Move deprecated → _archive/
-│   ├── upstream-digest.sh             # GitHub releases since last_verified
-│   ├── similarity-check.sh <name>     # Pre-install overlap detection
-│   ├── port-registry.sh               # list / next / claim / check
-│   └── disk-audit.sh                  # Lab-wide footprint report
-└── projects/
-    └── (empty — your installed projects will live here, one folder per project)
+│   ├── progress.tsv / ports.tsv      # 运行时 ledger
+│   ├── secrets-map.md                # bws project × secret × consumer
+│   ├── experience/                   # compound asset, 跨项目 carryover
+│   │   ├── failures.md               # 真实踩坑 + 修法
+│   │   ├── patterns.md               # 已验证模式
+│   │   ├── playbooks.md              # 装机 recipe
+│   │   └── runtimes.md               # 已知 toolchain 版本
+│   └── templates/                    # plan.md / .envrc 等模板
+├── scripts/                          # similarity-check / port-registry / archive 等
+└── projects/                         # 装好的项目自动落这里（每个项目独立子目录）
 ```
 
-## How to deploy
+## 已验证的踩坑（在 failures.md 里）
 
-1. Copy this folder to wherever you want your lab to live (e.g. `~/dev/opensource-lab/`).
-2. Open Claude Code in that folder. `settings.json` opens you straight into the `coordinator` agent.
-3. The first time, the coordinator runs the Bootstrap Protocol from `CLAUDE.md`: `TeamCreate("lab")` + spawns @executor + @qa as persistent team members.
-4. Run `bash <kit>/scripts/verify-harness.sh .` (or just go through `test.md`) to confirm everything wired up.
-5. Tell the coordinator what you want — a category to scout, a repo URL to install, "compare A vs B" — and it routes from there.
+5+ 个真实装机踩点 + 修法已 compound。比如：
 
-## What the framework gives you
+- multica daemon hardcoded `--permission-mode bypassPermissions` for spawned Claude
+- OrbStack uninstall 留死链 `/usr/local/bin/docker-credential-osxkeychain`
+- compose 默认 0.0.0.0 暴露 LAN（lean 版用 hook 防）
+- multica `/health` 不是 `/api/health`（README 谎言，grep 源码才知）
 
-- **Pre-populated experience layer**: `patterns.md`, `failures.md`, `playbooks.md`, `runtimes.md` ship with real lessons (project names generalized to shapes). Your @planner reads these before researching, so you don't re-discover the bws / `~/.zshrc` subshell trap, the `bun install -g` migration trap, the `node:sqlite` null-prototype RSC trap, etc.
-- **8-dimension scorecard**: every QA pass produces a 0-40 score across Works, Accessible, Minimal config, Documented, Cost, Isolation, Reversibility, Upstream health. Comparable across projects.
-- **Tool-restricted role separation**: `@qa` has no Edit (it can't fix what it finds — only report), `@coordinator` doesn't plan/build/QA itself. The platform enforces these via tool stripping for team-spawned agents.
-- **Lifecycle tracking**: every install / re-verify / archive appends to `progress.tsv`. Drift between `registry.md` and disk → Stop hook warns.
-
-## What you have to do yourself
-
-- Fill in `registry.md` after your first install.
-- Set up your bws projects + record their UUIDs in `secrets-map.md`.
-- Run `scripts/reverify.sh --all` on a cadence (or wire it to launchd / cron).
-
-## Origin
-
-This framework is a generalized version of a working open-source lab the author has been running since early 2026. The `experience/` layer comes directly from real installs and real failures — only the project names have been generalized to shapes (`bun-cli-with-DB`, `docker-compose-app`, etc.). Every lesson is real; only the tool that produced it is anonymized.
+每装一个新项目都会进 failures.md 给以后参考。
 
 ## License
 
-MIT (inherits from the parent repo).
+MIT

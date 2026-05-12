@@ -1,5 +1,1 @@
 project	port	protocol	purpose	claimed
-# Append rows as projects claim ports. Lab range: 8080-8999.
-# Example:
-#   <your-ssg-project>	8080	http	dev preview	2026-MM-DD
-#   <your-ssg-project>	8443	https	caddy serve	2026-MM-DD

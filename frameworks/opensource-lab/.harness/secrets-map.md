@@ -6,10 +6,8 @@ Single-page view of which lab project touches which bws secret. Cross-reference 
 
 | bws project name | UUID | Used by | Key rotation policy |
 |---|---|---|---|
-| `<your-ai-keys-bws-project>` | `<uuid-from-bws>` | (e.g. AI integrations) | rotate yearly + on suspicion |
-| `<your-primary-dev-bws-project>` | `<uuid-from-bws>` | primary dev | per-project policy |
-
-> Replace placeholders with your real bws project names + UUIDs after creating them. Run `bws project list --output table` to find UUIDs.
+| `personal-ai-keys` | `67c4e20c-7f51-4588-9859-b43400693920` | gbrain, future AI integrations | rotate yearly + on suspicion |
+| `myapp-dev` | `e73ea2c6-8f12-41b6-b592-b3dc000aff50` | primary dev (per CLAUDE.md global) | per-project policy |
 
 ## Bootstrap
 
@@ -24,10 +22,8 @@ export BWS_ACCESS_TOKEN="$(security find-generic-password -a "$(whoami)" -s "bws
 
 | Secret | bws project | Used by | Last verified rotated | Notes |
 |---|---|---|---|---|
-| `OPENAI_API_KEY` | `<your-ai-keys-bws-project>` | example: a project doing embeddings | YYYY-MM-DD (created) | rotate per policy |
-| `ANTHROPIC_API_KEY` | `<your-ai-keys-bws-project>` | example: a project using query expansion | — | optional |
-
-> Append a row whenever a project adopts a new secret. Keep the table sorted by `Last verified rotated` so the oldest is at the top — that's your next rotation candidate.
+| `OPENAI_API_KEY` | `personal-ai-keys` | gbrain (embeddings), future | 2026-04-22 (created) | **Rotate:** appeared in prior transcript — schedule rotation |
+| `ANTHROPIC_API_KEY` | `personal-ai-keys` | gbrain (query expansion, optional), future | — | optional |
 
 ## How a project adopts a secret
 
@@ -41,6 +37,6 @@ export BWS_ACCESS_TOKEN="$(security find-generic-password -a "$(whoami)" -s "bws
 
 - **Never** paste a secret into chat, plan.md, setup-log.md, or any lab file.
 - **Never** write a secret into `~/.zshrc` as a literal — only the bootstrap line that reads Keychain.
-- **Single source**: if a secret is migrated from Keychain to bws, delete the Keychain copy after round-trip verification.
+- **Single source**: if a secret is migrated from Keychain to bws, delete the Keychain copy after round-trip verification (see `projects/gbrain/setup-bws.sh`).
 - **Rotation schedule**: maintain a reverify entry for any secret >180 days old. Curator's audit routine surfaces these.
-- **Scope by blast-radius**: grouping same-class secrets in one bws project is fine. Sensitive / different-trust-level secrets get their own bws project.
+- **Scope by blast-radius**: grouping `personal-ai-keys` as one project is fine for same-class secrets. Sensitive / different-trust-level secrets get their own bws project.

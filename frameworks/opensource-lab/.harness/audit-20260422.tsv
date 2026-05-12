@@ -1,0 +1,4 @@
+project	code_size	state_size	state_path
+gbrain	108M	77M	~/.gbrain/
+hermes-agent	857M	-	-
+quartz	430M	-	-

@@ -2,36 +2,32 @@
 
 Toolchain reality across installed projects. Updated after every install.
 
-## System baseline (record this on first lab use)
+## System baseline (as of 2026-04-22)
 
 | Tool | Version | Path | Installed via |
 |---|---|---|---|
-| node | (record) | `/opt/homebrew/bin/node` (typical) | Homebrew |
-| npm | (record) | (alongside node) | Homebrew |
-| bun | (record) | `/opt/homebrew/bin/bun` (typical) | Homebrew |
-| python3 | system | `/usr/bin/python3` (typical) | macOS |
+| node | v25.5.0 | `/opt/homebrew/bin/node` | Homebrew |
+| npm | 11.8.0 | (alongside node) | Homebrew |
+| bun | 1.3.9 | `/opt/homebrew/bin/bun` | Homebrew |
+| python3 | system | `/usr/bin/python3` | macOS |
 | uv | (on demand) | `~/.local/bin/uv` | astral install script |
-| git | (record) | `/usr/bin/git` (typical) | Xcode CLT |
-| bws | (record) | `~/bin/bws` (typical) | brew (bitwarden/tap/bws) |
-
-> Replace `(record)` with actual `<tool> --version` output on your machine. Re-record after `brew upgrade`.
+| git | 2.50.1 | `/usr/bin/git` | Xcode CLT |
+| bws | 2.0.0 | `~/bin/bws` | brew (bitwarden/tap/bws) |
 
 ## Per-project pinned requirements
 
 | Project | Runtime | Version constraint | Notes |
 |---|---|---|---|
-| `<your-node-ssg-project>` | Node | v22+ | example: System v25 fine |
-| `<your-bun-cli-project>` | Bun | any recent (1.x) | `bun link`, NOT `bun install -g` |
-| `<your-python-tui-project>` | Python | hard pin to a specific minor (e.g. 3.11) | uv downloads pinned version automatically |
-| `<your-python-tui-project>` | Node | v22 LTS (for Playwright, if used) | vendor installer often puts a private Node under `~/.<tool>/node/` so it can differ from system Node |
-
-> Replace placeholders with your installed projects. Each project's hard pins should also live in its own `.tool-versions` file (mise / asdf format).
+| quartz | Node | v22+ | System v25 fine |
+| gbrain | Bun | any recent (1.x) | `bun link`, NOT `bun install -g` |
+| hermes | Python | **3.11 only** (hard pin, not 3.12+) | uv downloads 3.11 auto |
+| hermes | Node | v22 LTS (for Playwright) | installer puts it in `~/.hermes/node/` so it can differ from system v25 |
 
 ## Risk: system Node version drift
 
-Homebrew will one day ship Node v26/v27. Some projects pin `<= vNN`. Without per-project isolation (`.tool-versions`), `brew upgrade` can break multiple projects at once.
+Homebrew will one day ship Node v26/v27. Some projects pin `<= vNN`. Without per-project isolation (see Phase C1 — `.tool-versions`), `brew upgrade` can break multiple projects at once.
 
-**Mitigation plan**: each project with a version constraint writes `projects/<name>/.tool-versions`. Executor runs commands from inside that directory so the constraint activates automatically — if mise/asdf is installed.
+**Mitigation plan**: each project with a version constraint writes `projects/<name>/.tool-versions` (mise/asdf format). Executor runs commands from inside that directory so the constraint activates automatically — if mise/asdf is installed.
 
 ## Install-time quirks, per runtime
 

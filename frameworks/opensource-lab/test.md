@@ -4,7 +4,7 @@ What the lab infrastructure must do. Each item is observable, binary, specific. 
 
 ## What the user asked for (original intent)
 
-> Automatically manage installation, testing, and lifecycle of multiple open-source projects, where each project stays isolated from the others.
+> 未来可以自动帮我管理多个开源软件的使用和测试，各个软件也可以相互独立
 
 Translated into concrete goals:
 
@@ -66,7 +66,7 @@ These items can only be verified by **actually running** the lab — file presen
 
 - [ ] `.harness/experience/patterns.md` has playbook-by-runtime table + smoke-test ladder
 - [ ] `.harness/experience/failures.md` has at least the bws/Bash-subshell gotcha documented
-- [ ] `.harness/experience/playbooks.md` has Playbook A (Node SSG), B (Bun CLI + local DB), C (Python uv), D (Docker Compose), E (Build-from-scratch)
+- [ ] `.harness/experience/playbooks.md` has Playbook A (Node SSG), B (Bun CLI), C (Python uv)
 - [ ] `.harness/experience/runtimes.md` lists system baseline + per-project pins
 
 ### Templates
@@ -89,14 +89,14 @@ These items can only be verified by **actually running** the lab — file presen
 - [ ] All scripts in `scripts/` are executable
 - [ ] All scripts print `usage:` when called without args
 
-### Installed projects wired into new infra (after first deployments)
+### Existing projects wired into new infra
 
-- [ ] `registry.md` has rows for each installed project with correct lifecycle
-- [ ] Each `installed` / `adopted` row has a `Last verified` date
-- [ ] Each row using bws secrets references its bws project name
-- [ ] Rows in `planning` lifecycle are not yet installed
-- [ ] `.harness/experience/failures.md` captures real failures from your projects (encoding edge cases, package manager surprises, subshell env issues, etc.)
-- [ ] `.harness/experience/patterns.md` cites concrete setup-log.md files when stating a pattern
+- [ ] `registry.md` has rows for quartz, gbrain, hermes-agent with correct lifecycle
+- [ ] quartz row has Last verified date
+- [ ] gbrain row mentions bws project name
+- [ ] hermes-agent row marked `planning` (not yet installed)
+- [ ] `.harness/experience/failures.md` captures all 3 projects' real failures (Chinese slug, bun install -g, Bash subshell env)
+- [ ] `.harness/experience/patterns.md` cites real setup-log.md files
 
 ### Isolation primitives
 
@@ -111,7 +111,7 @@ Run these commands; each must succeed:
 
 - [ ] `scripts/port-registry.sh check` returns 0 with "no collisions"
 - [ ] `scripts/port-registry.sh next` returns a free port integer
-- [ ] `scripts/similarity-check.sh <existing-project-name>` surfaces that project's row in registry
+- [ ] `scripts/similarity-check.sh gbrain` surfaces the gbrain row in registry
 - [ ] `scripts/disk-audit.sh` writes a report under `.harness/reports/`
 - [ ] `.claude/hooks/qa-gate.sh` returns 0 and emits 0 or more `::lab-gate::` lines
 - [ ] No project folder exists without a `plan.md` (Stop hook catches this)
@@ -123,7 +123,7 @@ These are the drift / rot patterns the lab is built to prevent. Each cites which
 
 | Failure mode | Caught by |
 |---|---|
-| Installing project B without noticing project A in the same category exists | `scripts/similarity-check.sh` |
+| Installing Mem0 without noticing GBrain exists | `scripts/similarity-check.sh` |
 | Two projects both claim port 8080 | `scripts/port-registry.sh check` + Stop hook |
 | `~/.zshrc` not sourced in Bash-tool subshells | `.harness/experience/failures.md` — planner reads it |
 | Key rotates and a project silently breaks | `scripts/upstream-digest.sh` + `scripts/reverify.sh` on schedule |

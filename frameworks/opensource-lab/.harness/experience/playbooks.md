@@ -5,7 +5,7 @@ Executor should pick a playbook first, then adapt — don't start from scratch.
 
 ---
 
-## Playbook A: Node SSG / CLI (node-ssg-shape, e.g. Quartz)
+## Playbook A: Node SSG / CLI (quartz-shape)
 
 **Signals**: README says Node v22+, package.json present, `npm start` / `npx <cmd>` entry points.
 
@@ -37,7 +37,7 @@ rm -rf projects/<name>/<name>
 
 ---
 
-## Playbook B: Bun CLI + local DB (bun-cli-with-DB-shape)
+## Playbook B: Bun CLI + local DB (gbrain-shape)
 
 **Signals**: README requires Bun, CLI tool, local embedded DB (PGLite / SQLite), MCP server mode.
 
@@ -54,7 +54,7 @@ command <name> --version
 ```
 
 ### Configure
-- Secrets: add to a bws project (e.g. `<your-bws-project>`); install a shell wrapper as `projects/<name>/setup-bws.sh` (a one-shot script that exports BWS_ACCESS_TOKEN from Keychain and adds the `bws run --project-id <uuid> --` invocation pattern to your shell config).
+- Secrets: add to bws project `personal-ai-keys`; install shell wrapper (see `projects/gbrain/setup-bws.sh` as reference).
 - NEVER edit `~/.zshrc` directly from a session; use a reviewable script.
 
 ### Verify
@@ -76,7 +76,7 @@ rm -rf projects/<name>/repo
 
 ---
 
-## Playbook C: Python agent with TUI (python-tui-agent-shape)
+## Playbook C: Python agent with TUI (hermes-shape)
 
 **Signals**: pyproject.toml, Python 3.11 pinned, installer script, TUI entry.
 
@@ -125,7 +125,7 @@ rm -rf projects/<name>/repo
 
 ---
 
-## Playbook D: Docker Compose self-host server stack + Homebrew CLI/daemon (docker-compose-app-shape)
+## Playbook D: Docker Compose self-host server stack + Homebrew CLI/daemon (multica-shape)
 
 **Signals**: Two-tier — server stack (Postgres + Go backend + Next.js frontend) shipped via `docker-compose.selfhost.yml`; CLI + daemon shipped as a separate Homebrew tap; daemon polls server for tasks and spawns external CLIs (claude, codex, …) on the host PATH.
 
@@ -180,10 +180,7 @@ echo "$PAT" | <name> login --token
 ```bash
 <name> daemon start
 <name> daemon status                   # confirm "running" + agents detected
-# IMPORTANT: list runtimes first to get the actual ID — runtime IDs are not stable strings
-<name> runtime list                    # returns table; copy the id column for the runtime you want
-RUNTIME_ID=$(<name> runtime list --output json | jq -r '.[] | select(.kind=="claude") | .id' | head -1)
-<name> agent create --workspace-id <ws> --name "Claude (lab)" --runtime-id "$RUNTIME_ID"
+<name> agent create --workspace-id <ws> --name "Claude (lab)" --runtime-id <claude-runtime-id>
 <name> issue create --workspace-id <ws> --title "smoke" --description "..." --assignee "Claude (lab)"
 # Poll runs until completed_at is non-null (use `until`/sleep loop)
 ```
@@ -215,12 +212,12 @@ rm -rf projects/<name>/repo
 - **Pre-existing Docker workloads on host** (other compose stacks, dev Postgres, etc.) WILL collide — do the `lsof` audit, don't trust defaults.
 - **`APP_ENV=development` master code** turns the instance into "anyone with email + 888888 = admin". Only acceptable on 127.0.0.1; setup-log MUST carry a security banner if dev mode is on.
 - **Daemon spawns agent CLIs with bypassed permissions** — workdir is scoped per task but tool calls are not gated. Document this; it's the major attack surface.
-- **CLI `--token` flag expects upstream's PAT format** (typically a prefixed string like `<prefix>_<hex>`); session JWTs from `/api/cli-token`-style endpoints will be rejected.
+- **CLI `--token` flag expects upstream's PAT format** (multica = `mul_<hex>`); session JWTs from `/api/cli-token`-style endpoints will be rejected.
 - **OrbStack / Docker Desktop migration footguns** — see `failures.md` for the dangling-symlink class of failures.
 
 ---
 
-## Playbook E: Build-from-scratch local-first overlay app (build-from-scratch-shape)
+## Playbook E: Build-from-scratch local-first overlay app (pando-shape)
 
 **Signals**: NOT a clone-and-install. User wants a new app scaffolded from scratch. Lifecycle = `planning` → `building` → `installed` (after Phase 0 spike PASS), not direct to `installed`. Multi-language monorepo (Next.js web + Go daemon + TS shared packages). Reads + writes a Markdown vault (Obsidian-compatible). Spawns local CLI agents (`claude` / `codex`) per-task in isolated workdirs.
 
@@ -281,8 +278,8 @@ pnpm dlx create-next-app@latest . --ts --eslint --tailwind --app --src-dir \
 # Go daemon
 cd ../broker
 go mod init github.com/<user>/<name>/broker
-# layout example: cmd/<name>/main.go + internal/{agents,runner,cognitive,vaultlog,config}
-# (the actual layout depends on what your daemon must do; this is one example)
+# layout: cmd/<name>/main.go + internal/{agents,runner,cognitive,vaultlog,config}
+# (see projects/pando/repo/apps/broker for the reference)
 
 # Shared TS packages — schema, vault, indexer
 # Each: package.json (workspace:* deps + zod / better-sqlite3 / gray-matter as needed)
@@ -353,11 +350,11 @@ sed -i '' "/^<name>\t/d" .harness/ports.tsv
 - **Codex needs `--skip-git-repo-check`**: codex 0.125.0 refuses to run outside a git repo by default; per-task workdirs are intentionally non-git.
 - **Spike E cost transparency vs. billing**: each `claude --output-format json` call shows `total_cost_usd` in the envelope. On Pro/Max plans this rides the subscription — informational not separately billed. On API-key auth, this is real $.
 - **Vault frontmatter contract**: the indexer is strict — every markdown file in `directions/` and `artifacts/` must have `id` + `title` + `created_at` + `updated_at` (and `direction_wikilink` + `run_id` + `provider` + `exit_code` + `started_at` + `finished_at` for artifacts). Seed-note copies that lack frontmatter must have one prepended at install time, not parsed-as-is.
-- **Broker permission mode**: default to `default` (claude's safest); `bypassPermissions` is opt-in per task with explicit user flag. Broker should NOT hardcode bypassPermissions — that's the "blast radius" antipattern (a real failure pattern observed in another lab project; see `failures.md`).
+- **Broker permission mode**: default to `default` (claude's safest); `bypassPermissions` is opt-in per task with explicit user flag (R9). Broker should NOT hardcode bypassPermissions like multica did — that's the "blast radius" antipattern.
 
 ### Reference implementation
-- `projects/<your-build-from-scratch-project>/repo/` — the first build-from-scratch project. apps/broker layout, packages/{schema,vault,indexer} structure, Spike A-E harness can all live here once you do one.
-- `projects/<your-build-from-scratch-project>/setup-log.md` — full step-by-step log including all the gotchas above as they were encountered.
+- `projects/pando/repo/` — the first build-from-scratch project. apps/broker layout, packages/{schema,vault,indexer} structure, Spike A-E harness all live here.
+- `projects/pando/setup-log.md` — full step-by-step log including all the gotchas above as they were encountered.
 
 ---
 
@@ -369,4 +366,4 @@ If the project doesn't match A / B / C / D / E:
 2. Planner drafts the install sequence following the Smoke-test ladder (pattern in `patterns.md`).
 3. After install, back-write a Playbook F / … here.
 
-Keep playbooks short. If one starts exceeding ~30 lines of commands, the project probably needs its own setup script (e.g. a `projects/<name>/setup-<thing>.sh` next to its plan.md).
+Keep playbooks short. If one starts exceeding ~30 lines of commands, the project probably needs its own setup script (see `projects/gbrain/setup-bws.sh` as the model).

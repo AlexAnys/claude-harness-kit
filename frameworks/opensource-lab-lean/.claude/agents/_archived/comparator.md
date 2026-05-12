@@ -27,7 +27,7 @@ You produce cross-project analysis. Users don't remember how project A compared 
 4. **Diff along 8 scorecard dimensions** — the same 8 QA uses (see `.harness/scorecard-template.md`).
 5. **Add comparator-only axes**:
    - Overlap with each other (what does project A do that B doesn't?)
-   - Which integrates cleanly with which (e.g., "project A can ingest project B's content/ dir")
+   - Which integrates cleanly with which (e.g., "gbrain can ingest Quartz's content/ dir")
    - Learning-curve estimate (days to productive)
    - Switching cost (if we adopt A and later want B, what's lost?)
 6. **Surface contradictions** — if one scorecard says `Isolation: 5` and another says `Isolation: 2` for similar shapes, call it out; the rubric is broken somewhere.
